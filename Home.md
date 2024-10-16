@@ -120,7 +120,7 @@ A sample script for running a simple model ExoRT case on a single processor in d
     interpolate_nlat   = 192,192,192                                                                                                                                                
     interpolate_nlon   = 288,288,288                                                                                                                                                
     empty_htapes       = .true.                                                                                                                                                     
-    ncdata = '/fs/cgd/csm/inputdata/atm/cam/inic/se/Mars_co2_n2_ne16_ne16_mg17_L49.cam.i.0001-04-01-00000.nc'                                                                       
+    ncdata = '/fs/cgd/csm/inputdata/atm/cam/inic/se/init.HS.no-topo_241016.nc'                                                                       
     se_nsplit = 8                                                                                                                                                                   
     se_rsplit = 4                                                                                                                                                                   
     se_hypervis_subcycle           = 8                                                                                                                                              
