@@ -10,8 +10,8 @@ This is the development repository for CESM3-Planets and contains the latest CES
 3. After modifying the radiation timestep to be 1 the model should be writing radiation diagnostics every time step although the variables only have values at time step 0.
 4. camtop in exo-rt/radiation.F90 was set to 31 to be below the .02mb pressure limit for exo-rt. Although the heating rates are still driving the temperature to bad values after at about 3 time steps.
 5. Updated exo-rt/radiation.F90 to make sure QRS and QRL were carried in the physics buffer with units of J/Kg/s.  Those heating rates are written out to the history tape in K/s after first dividing by cpair to convert the units.
-6. QRS and QRL: The quantity Q*dp is carried by the physics buffer across time steps.  It is converted to Q (dry static energy tendency) before being passed to radheat_tend by dividing by PDEL.
-7. We need to verify that exo-rt is initializing correctly. It would help to have someone look at the log files to see if the output looks reasonable for exo-rt initialization.is being set correctly.
+6. QRS and QRL: The quantity Q*dp is carried by the physics buffer across time steps.  It is converted to Q (dry static energy tendency) before being passed to radheat_tend by dividing by PDEL. radheat_tend pushes the QRS/QRL heating rates into the ptend%s variable which alters the temperature when physics_update is called in src/physics/simple/physpkg.F90
+7. We need to verify that exo-rt is initializing correctly. It would help to have Erik look at the log files to see if the exo-rt output looks reasonable during initialization.
 
 ## Completed and Future Tasking:
 
