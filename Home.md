@@ -2,6 +2,17 @@
 
 This is the development repository for CESM3-Planets and contains the latest CESM3 framework updates along with the most current version of CAM-MARS.  Please refer to the original [CESM-Planets wiki](https://github.com/NCAR/CESM-planets/wiki) for further information on the project 
 
+## Current Status 10/30/2024
+1. New ne3 initial data and updated script below to run this coarse resolution.  The namelist interpolation parameters were modified to put out a 10degree lat/lon file containing instantaneous history every timestep.  The history files can quickly be viewed with ncview or another netcdf viewer.  Looking at the Temperature variable from timestep 0 thru 2 it is apparent that the heating rates are driving the Temperature very low in the bottom layer of the atmosphere in a band along the equator.  You can see the same issue in the next few levels up but not quite as bad. The model blows up around time step 3 when the temperature becomes negative.
+2. One recommended change for debugging which is not included in the checkout code is to enable a radiation calculation every timestep. Modify components/cam/src/physics/exo-rt/ext/source/exoplanet_mod.F90 and set
+
+    exo_rad_step = 1
+3. After modifying the radiation timestep to be 1 the model should be writing radiation diagnostics every time step although the variables only have values at time step 0.
+4. camtop in exo-rt/radiation.F90 was set to 31 to be below the .02mb pressure limit for exo-rt. Although the heating rates are still driving the temperature to bad values after at about 3 time steps.
+5. Updated exo-rt/radiation.F90 to make sure QRS and QRL were carried in the physics buffer with units of J/Kg/s.  Those heating rates are written out to the history tape in K/s after first dividing by cpair to convert the units.
+6. QRS and QRL: The quantity Q*dp is carried by the physics buffer across time steps.  It is converted to Q (dry static energy tendency) before being passed to radheat_tend by dividing by PDEL.
+7. We need to verify that exo-rt is initializing correctly. It would help to have someone look at the log files to see if the output looks reasonable for exo-rt initialization.is being set correctly.
+
 ## Completed and Future Tasking:
 
 There is a new interface to the ExoRT radiation library that was originally part of an exoplanet version of CAM.  [ExoRT](https://github.com/storyofthewolf/ExoRT) and [ExoCAM](https://github.com/storyofthewolf/ExoCAM) are currently being maintained by Eric Wolf. 
@@ -21,7 +32,7 @@ A simple model mars experiment can be built and run up to the point where ExoRT 
 
 Since there is no surface model yet I added a surface init routine to the simple mars interface that sets reasonable surface temperature and the direct/indirect albedo values for input into ExoRT.  These should be removed when we are ready to add a land model to the configuration which will prognose these variables.
 
-A sample script for running a simple model ExoRT case on a single processor in debug mode.
+A sample script for running a simple model ExoRT coarse resolution (ne3) case on a single processor in debug mode.  The ne3 initial condition file is on the NCAR cgd filesystem.
 
     #!/bin/csh -fv                                                                                                                                                                  
     set echo
@@ -44,7 +55,7 @@ A sample script for running a simple model ExoRT case on a single processor in d
     # User sets options in this section                                                                                                                                             
     #------------------                                                                                                                                                             
     ### Case Name                                                                                                                                                                   
-    set CASETITLE=cesm_planets.002
+    set CASETITLE=cesm_planets.003
 
     ### Full path of cesm source code and case (output) directories (see examples)                                                                                                  
 
@@ -57,7 +68,7 @@ A sample script for running a simple model ExoRT case on a single processor in d
     setenv usrsrc  ${this_dir}/mods/$CASETITLE
 
     ### Standard Run Settings                                                                                                                                                       
-    set RES=ne16_ne16_mg17
+    set RES=ne3_ne3_mg37
     set COMPSET=FMARSEXORT
     set COMPILER=intel
 
@@ -113,35 +124,32 @@ A sample script for running a simple model ExoRT case on a single processor in d
     # Output can also be specified here (e.g. fincl1)                                                                                                                               
     #------------------                                                                                                                                                             
     cat >> user_nl_cam << EOF                                                                                                                                                       
-    se_statefreq       = 144                                                                                                                                                        
-    nhtfrq = 0,0                                                                                                                                                                    
-    inithist          =  'MONTHLY'                                                                                                                                                  
-    interpolate_output = .true.,.true.,.true.                                                                                                                                       
-    interpolate_nlat   = 192,192,192                                                                                                                                                
-    interpolate_nlon   = 288,288,288                                                                                                                                                
-    empty_htapes       = .true.                                                                                                                                                     
-    ncdata = '/fs/cgd/csm/inputdata/atm/cam/inic/se/init.HS.no-topo_241016.nc'                                                                       
-    se_nsplit = 8                                                                                                                                                                   
-    se_rsplit = 4                                                                                                                                                                   
-    se_hypervis_subcycle           = 8                                                                                                                                              
-    se_hypervis_subcycle_q         = 1                                                                                                                                              
-    mfilt = 144                                                                                                                                                                     
-    avgflag_pertape(1) = 'I'                                                                                                                                                        
-    fincl1 = 'PS','U','V','T','OMEGA'                                                                                                                                               
-    fincl2 = 'PS','U','V','T','OMEGA'                                                                                                                                               
-    gravit = 3.72                                                                                                                                                                   
-    sday   = 88642.0                                                                                                                                                                
-    mwdry  = 43.34                                                                                                                                                                  
-    cpair  = 735.0                                                                                                                                                                  
-    rearth = 3.38992e6                                                                                                                                                              
-    co2vmr =  0.97                                                                                                                                                                  
-    ch4vmr=   0.                                                                                                                                                                    
-    n2ovmr=   0.                                                                                                                                                                    
-    f11vmr=   0.                                                                                                                                                                    
-    f12vmr=   0.                                                                                                                                                                    
-    n2vmr=    0.03                                                                                                                                                                  
-    rad_climate         = 'A:CO2:CO2','A:Q:H2O','A:N2:N2'                                                                                                                           
-    water_species_in_air                = 'Q'                                                                                                                                       
+    se_statefreq       = 1
+    nhtfrq = 1,1
+    interpolate_output = .true.,.true.,.true.
+    interpolate_nlat   = 18,18,18
+    interpolate_nlon   = 36,36,36
+    ncdata = '/fs/cgd/csm/inputdata/atm/cam/inic/se/CAM_Mars_ne3np4.HS.no-topo_241016.nc'
+    se_nsplit = 8
+    se_rsplit = 4
+    se_hypervis_subcycle           = 8
+    se_hypervis_subcycle_q         = 1
+    mfilt = 144
+    write_nstep0 = .true.
+    avgflag_pertape(1) = 'I'
+    gravit = 3.72
+    sday   = 88642.0
+    mwdry  = 43.34
+    cpair  = 735.0
+    rearth = 3.38992e6
+    co2vmr =  0.97
+    ch4vmr=   0.
+    n2ovmr=   0.
+    f11vmr=   0.
+    f12vmr=   0.
+    n2vmr=    0.03
+    rad_climate             = 'A:CO2:CO2','A:Q:H2O','A:N2:N2'
+    water_species_in_air            = 'Q'
     EOF                                                                                                                                                                             
 
     #------------------                                                                                                                                                             
