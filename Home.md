@@ -2,6 +2,42 @@
 
 This is the development repository for CESM3-Planets and contains the latest CESM3 framework updates along with the most current version of CAM-MARS.  Please refer to the original [CESM-Planets wiki](https://github.com/NCAR/CESM-planets/wiki) for further information on the project 
 
+To get the current version of CESM3 planets
+
+    git clone https://github.com/NCAR/CESM3-planets.git CESM3-planets
+    cd CESM3-planets
+    git checkout planets3
+    bin/git-fleximod update
+
+## Current Status 11/10/2024
+1. New Namelist control parameters for CAM Mars
+> * _**exo_rad_camtop**_ - specifies top level for computation of fluxes - now default to 1 use with relaxation of S/U/V tendencies to Held Suarez values
+> * _**exo_rad_step**_ - model time steps between radiation calls - defaults to 1: called every model step
+> * _**mars_use_hs_uv**_ - add diffusive tendency on U and V as calculated by Held Suarez - default is FALSE: don't use HS diffusive tendencies
+> * _**mars_relaxation**_ - relax exort dry static energy tendency back to HS tendency between the pressure levels mars_relax_bot_p:mars_relax_top_p.  If _**mars_relax_linear**_ = .FALSE. then it will use _**mars_relax_tau_sec**_ as the relaxation time constant.  If _**mars_relax_linear**_ = .TRUE. then a linear ramp will be used between the top and bottom pressure levels as specified by _**mars_relax_tau_top_sec**_ and _**mars_relax_tau_bot_sec**_
+> * _**mars_relax_fincl**_ - list of values to relax. Placeholder for now and should be left blank. Only dry static energy tendency is relaxed for CAM-Mars when _**mars_relaxation**_ is set to .true.  
+> * _**mars_relax_bot_p**_ - bottom pressure limit for relaxation - 20 Pa is about the limit for ExoRT.
+> * _**mars_relax_top_p**_ - top pressure limit for relaxation - model top is about 1e-10 Pa
+> * _**mars_relax_linear**_ - provides capability to linearly relax solution 
+> * _**mars_relax_tau_sec**_ - the relaxation time constant used when mars_relax_linear is set to .false. Set it to the model timestep (1800) to relax fully back to HS every timestep
+> * _**mars_relax_tau_bot_sec**_ - relaxation time of bottom level when _**mars_relax_linear**_ is set to .TRUE. The relaxation time constant between the top and bot pressure limits is a linear interpolation between the bot and top time constants.
+> * _**mars_relax_tau_top_sec**_ - relaxation time of top level when _**mars_relax_linear**_ is set to .TRUE.
+
+To debug the HS scheme I would recommend the following setting in user_nl_cam.  These settings allow for radiation calculations every timestep using a camtop of 1 but replacing the heating rates with the Held Suarez values above .5mb.  Below .5 ExoRT's radiation rates are left alone.  These setting will also allow use of the HS diffusion on UV winds.
+
+    exo_rad_step  = 1
+    mars_use_hs_uv          = .true.
+    mars_relaxation         = .true.
+    mars_relax_fincl = ''
+    mars_relax_tau_sec      = 1800.
+    mars_relax_bot_p        = 50
+    mars_relax_top_p        = 1e-20
+    mars_relax_linear       = .false.
+    mars_relax_tau_bot_sec  = 864000.
+    mars_relax_tau_top_sec  = 172800.
+    exo_rad_camtop = 1
+
+
 ## Current Status 10/30/2024
 1. New ne3 initial data and updated script below to run this coarse resolution.  The namelist interpolation parameters were modified to put out a 10degree lat/lon file containing instantaneous history every timestep.  The history files can quickly be viewed with ncview or another netcdf viewer.  Looking at the Temperature variable from timestep 0 thru 2 it is apparent that the heating rates are driving the Temperature very low in the bottom layer of the atmosphere in a band along the equator.  You can see the same issue in the next few levels up but not quite as bad. The model blows up around time step 3 when the temperature becomes negative.
 2. One recommended change for debugging which is not included in the checkout code is to enable a radiation calculation every timestep. Modify components/cam/src/physics/exo-rt/ext/source/exoplanet_mod.F90 and set
