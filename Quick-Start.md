@@ -133,7 +133,7 @@ modifyphoto_and_lmr_forcrop = .false. !  [cite: 1098]
 !snicar_use_aerosol      = .false.   ! Disable aerosol deposition on snow/ice [cite: 1082]
 do_sno_oc               = .false.   ! No organic carbon in snow [cite: 1077]
 snicar_snobc_intmix     = .false.   ! No black carbon mixing [cite: 1081]
-EOFclm
+EOF
 
 # 7. Build and Submit
 ./case.build
