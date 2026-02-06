@@ -9,7 +9,7 @@ The current stable release provides a "proof of concept" Mars General Circulatio
 * **Dynamical Core:** Spectral Element (SE) dycore running on a cubed-sphere grid (`ne16` ~1.8° resolution), optimized for Martian radius, gravity, and rotation rate.
 * **Vertical Grid:** A custom 32-level vertical coordinate system hybridizing pressure and terrain-following coordinates, designed to resolve the deep Martian boundary layer and extend to the mesosphere (~80-100 km).
 * **Physics:**
-    * **Radiation:** SOCRATES radiative transfer (ExoRT) coupled via a custom CAM interface, calculating heating rates from CO2, Dust, and Water Vapor.
+    * **Radiation:** ExoRT coupled via a custom CAM interface, calculating heating rates from CO2, Dust, and Water Vapor.
     * **Gravity Wave Drag:** A Mars-tuned orographic gravity wave drag scheme ("The Brake") to stabilize the 200+ m/s polar night jet.
     * **Surface:** A "sterilized" configuration of CTSM (CLM5) representing a barren Martian regolith, handling surface energy balance and thermal inertia without Earth-centric vegetation or hydrology.
 
@@ -18,7 +18,7 @@ The current stable release provides a "proof of concept" Mars General Circulatio
 | Task ID | Description | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **1** | **Dynamics Configuration** | ✅ Complete | `ne16` grid, Mars orbital parameters, 32-level vertical grid. |
-| **2** | **Radiative Transfer** | ✅ Complete | SOCRATES (ExoRT) coupled. Heating rates verified. |
+| **2** | **Radiative Transfer** | ✅ Complete | ExoRT coupled. Heating rates verified. |
 | **3** | **Surface Model** | ✅ Complete | "Mars Desert" CLM configuration active. Earth processes disabled. |
 | **4** | **Gravity Wave Drag** | ✅ Complete | Orographic drag tuned to prevent jet runaway. Ridge scheme active for high peaks (Olympus Mons). |
 | **5** | **Constituent Advection** | ✅ Complete | 95% CO2 / N2 tracers advected. Mass conservation verified. |
