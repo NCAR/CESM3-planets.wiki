@@ -13,7 +13,7 @@ This page documents the specific scientific and engineering modifications made t
 * **Timestepping:** We increased the dynamics sub-stepping (`se_nsplit=32`) to reduce the vertical remap interval to ~56 seconds, ensuring the grid can respond to rapid compression over mountains.
 
 ## 2. Radiative Transfer (ExoRT / SOCRATES)
-**Implementation:** We replaced the standard RRTMG radiation with SOCRATES (ExoRT).
+**Implementation:** We replaced the standard RRTMG radiation with ExoRT.
 **Key Modifications:**
 * **Solar Spectrum:** The model now loads a Mars-specific solar spectrum.
 * **Flux Clamping:** Due to the thin atmosphere, the two-stream solver occasionally produces numerical noise (e.g., $-10^{-12}$ W/m² diffuse flux). We implemented a "clamp" in `radiation.F90` to enforce `max(0.0, flux)` before passing data to the land model, preventing crashes.
