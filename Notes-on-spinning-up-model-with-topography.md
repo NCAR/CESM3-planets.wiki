@@ -6,7 +6,8 @@ Spin-up run 1:
 
 Spin-up run 2:
 
-<img width="1319" height="765" alt="Screenshot 2026-02-09 at 7 38 28 PM" src="https://github.com/user-attachments/assets/f00c280c-bfe7-45b7-83b0-83302de30545" />
+
+<img width="1400" height="800" alt="0 8PHIS-spinup2" src="https://github.com/user-attachments/assets/cff7fc1d-e5c6-4a51-ad1c-98ccb949228b" />
 
 
 ```
