@@ -75,3 +75,140 @@ Adding meteoritic metal chemistry (Mg, Fe, Na) to the **WACCM/CAM** components o
 
 > To track the deposition of these metals onto the Martian surface over eons, you must modify **CLM** to accept a downward deposition flux of `MSP` (smoke) from the atmosphere.
 
+Misc Notes:
+
+### Meteoric Metal Chemistry for Mars-Modified WACCM/CAM
+
+### 1. Introduction: The "Sink" Concept
+In atmospheric chemistry, a "sink" is the final destination or removal process for a chemical species. For meteoric metals on Mars, the "sink" is the transformation of gas-phase atoms into solid Meteoric Smoke Particles (MSPs), which eventually fall to the ground. Without these sinks, the upper atmosphere would become a "metal soup" of floating atoms.
+
+#### What is Meteoric Smoke?
+Meteoric smoke is a fine "soot" of nanoparticles created by the re-condensation of ablated metal vapors.
+
+* **Size:** These particles are incredibly tiny—ranging from 0.5 to 10 nanometers (for context, a human hair is about 80,000 nanometers wide).
+* **Composition:** On Mars, this smoke is primarily composed of Magnesium-Iron Carbonates ($MgCO_3$, $FeCO_3$) and Silicates ($MgSiO_3$).
+* **Quantity:** Approximately 2 to 3 tons of meteoric material enters the Martian atmosphere every day. Most of this ends up as smoke.
+
+---
+
+### 2. The "Sink" Process: From Atom to Dust
+The transition from a gas-phase atom (floating freely) to a solid sink (falling dust) follows this specific sequence:
+
+**Step A: Chemical Polymerization (The Build-up)**
+Individual metal molecules are "sticky." When a molecule like $MgCO_3$ hits another $MgCO_3$, they don't bounce off; they bond. This is called dimerization.
+$$MgCO_3 + MgCO_3 \rightarrow (MgCO_3)_2$$
+This continues until you have a cluster of 10, 20, or 100 molecules. This is the moment the metal "leaves" the gas phase and becomes a solid "smoke" particle.
+
+**Step B: Gravitational Settling (The Downward Slide)**
+Once the smoke particles reach a certain size (or become weighted down by $CO_2$ ice), gravity takes over. Because the Martian atmosphere is so thin, these particles fall very slowly—it can take months or even years for a smoke particle to travel from 90 km altitude down to the surface.
+
+**Step C: The Surface Sink**
+Eventually, these particles land on the Martian soil. This means the "sink" for space-born metals is the Martian crust.
+
+> **Note:** Scientists have detected high concentrations of "meteoric" nickel and iridium in the Martian soil using rovers like Opportunity and Curiosity, confirming that this sink has been operating for billions of years.
+
+---
+
+### 3. Model Adaptation: MOZART to Mars
+The MOZART (Model for Ozone and Related Chemical Tracers) framework has been adapted for planetary studies, but requires significant modification to move from Earth's $N_2/O_2$ environment to Mars's low-temperature, $CO_2$-dominated environment.
+
+#### Key Adaptations for WACCM/CAM
+
+1.  **The Low-Temperature Challenge:**
+    * **Problem:** Earth models typically run down to 180K–200K. Mars's upper atmosphere drops to 100K–130K. Standard Arrhenius equations often fail here because they do not account for radiative association.
+    * **Solution:** Update rate coefficients ($k$) using laboratory data (e.g., from the Leeds University Plane research group). This includes "termolecular" (three-body) reactions that become much faster in the cold.
+
+2.  **Replacing Oxygen with Carbon Dioxide:**
+    * In Earth-MOZART, the "third body" ($M$) is $N_2$ or $O_2$.
+    * On Mars, $M$ must be defined as $CO_2$. This is critical because $CO_2$ is a much more efficient "collider" for stabilizing metal clusters ($MeCO_3$).
+
+3.  **Silicon Implementation:**
+    * Recent updates include Silicon (Si), which reacts very quickly to form $SiO$ and then $SiO_2$ (silica). This is a "fast sink" required to match MAVEN observations.
+
+---
+
+### 4. Reaction Tables (Reference)
+
+The following rates use the modified Arrhenius form:
+$$k(T) = A \cdot \left(\frac{T}{300}\right)^B \cdot \exp\left(\frac{-C}{T}\right)$$
+
+#### Magnesium (Mg) Set
+| Reaction | A | B | C |
+| :--- | :--- | :--- | :--- |
+| $Mg + O_3 \rightarrow MgO + O_2$ | $2.3 \times 10^{-10}$ | 0 | 110 |
+| $MgO + O \rightarrow Mg + O_2$ | $1.0 \times 10^{-10}$ | 0 | 0 |
+| $MgO + CO_2 + M \rightarrow MgCO_3 + M$ | $7.0 \times 10^{-30}$ | -3.0 | 0 |
+| $Mg^+ + CO_2 + M \rightarrow Mg^+ \cdot CO_2 + M$ | $8.0 \times 10^{-30}$ | -3.0 | 0 |
+
+#### Iron (Fe) Set
+| Reaction | A | B | C |
+| :--- | :--- | :--- | :--- |
+| $Fe + O_3 \rightarrow FeO + O_2$ | $3.5 \times 10^{-10}$ | 0 | 145 |
+| $FeO + CO_2 + M \rightarrow FeCO_3 + M$ | $1.2 \times 10^{-29}$ | -2.5 | 0 |
+| $Fe^+ + CO_2 + M \rightarrow Fe^+ \cdot CO_2 + M$ | $3.0 \times 10^{-29}$ | -3.0 | 0 |
+
+---
+
+### 5. KPP Code Blocks for Pre-Processor
+
+Below are the reaction blocks formatted for a standard **KPP (Kinetic Pre-Processor)** or **WACCM chemistry input file**. 
+
+**Important Implementation Notes:**
+1.  **Units:** These A-factors assume standard units ($cm^3 molecule^{-1} s^{-1}$ for bimolecular, $cm^6 molecule^{-2} s^{-1}$ for termolecular).
+2.  **Third Body (M):** Ensure your model defines `M` correctly. For Mars, `M` is effectively `CO2`. If your solver separates third-body efficiency, set the efficiency of $CO_2$ to ~2.5 relative to $N_2$.
+3.  **Temperature:** `TEMP` represents the atmospheric temperature in Kelvin.
+
+#### Magnesium (Mg) Module
+```fortran
+! Magnesium Neutral and Ion Chemistry for Mars
+! Format: Reactants = Products : A * (TEMP/300)**B * EXP(-C/TEMP)
+
+! Neutral Oxidation
+Mg + O3   = MgO + O2          : 2.30E-10 * EXP(-110.0/TEMP) ;
+MgO + O   = Mg + O2           : 1.00E-10 ;
+
+! Formation of Carbonates (The Sink)
+! Note: Strong inverse temperature dependence (B = -3.0)
+MgO + CO2 + M = MgCO3 + M     : 7.00E-30 * (TEMP/300.0)**(-3.0) ;
+
+! Ion Clustering
+Mg+ + O3  = MgO+ + O2         : 2.30E-10 ;
+MgO+ + O  = Mg+ + O2          : 1.00E-10 ;
+
+! Clustering with CO2 (Mars Specific)
+MgO+ + CO2 + M = MgO_CO2 + M  : 2.50E-24 * (TEMP/300.0)**(-3.0) ;
+Mg+  + CO2 + M = Mg_CO2 + M   : 8.00E-30 * (TEMP/300.0)**(-3.0) ;
+
+! Dissociative Recombination
+Mg_CO2 + e = Mg + CO2         : 1.00E-07 * (300.0/TEMP)**0.5 ;
+```
+```fortran
+! Iron Neutral and Ion Chemistry for Mars
+! Format: Reactants = Products : A * (TEMP/300)**B * EXP(-C/TEMP)
+
+! Neutral Oxidation
+Fe + O3   = FeO + O2          : 3.50E-10 * EXP(-145.0/TEMP) ;
+FeO + O   = Fe + O2           : 2.00E-11 ;
+
+! Formation of Carbonates (The Sink)
+FeO + CO2 + M = FeCO3 + M     : 1.20E-29 * (TEMP/300.0)**(-2.5) ;
+
+! Ion Chemistry
+Fe+ + O3  = FeO+ + O2         : 1.90E-10 ;
+FeO+ + CO = Fe+ + CO2         : 1.40E-10 ;
+
+! Clustering with CO2
+Fe+ + CO2 + M = Fe_CO2 + M    : 3.00E-29 * (TEMP/300.0)**(-3.0) ;
+```
+```fortran
+! Silicon Chemistry (Fast Sink) for Mars
+! Format: Reactants = Products : A * (TEMP/300)**B * EXP(-C/TEMP)
+
+! Rapid oxidation sequence
+Si + O2   = SiO + O           : 1.70E-10 ;
+SiO + O3  = SiO2 + O2         : 2.00E-12 ;
+
+! Polymerization (Dimerization)
+! This represents the first step of smoke formation
+SiO2 + SiO2 + M = Si2O4 + M   : 1.00E-10 ;
+```
