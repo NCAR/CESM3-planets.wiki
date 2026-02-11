@@ -1,4 +1,4 @@
-# Project Status: WACCM-Mars (CESM3-Planets)
+# Project Tasking and Status: CAM-Mars (CESM3-Planets)
 
 **Project Goal:** To co-develop an open-source 3-D coupled chemistry Global Circulation Model (GCM) of the upper atmosphere of Mars, including metal chemistry, by augmenting the CESM2 (WACCM) configuration.  
 **Outcome:** We have successfully established a proof-of-concept Mars GCM within the CESM3 framework. The model ("CESM3-Planets") is now capable of stable, multi-year integrations using realistic Martian topography, orbital parameters, and a coupled radiative-surface system.
