@@ -12,14 +12,17 @@ This page documents the specific scientific and engineering modifications made t
 * **Ridge Drag:** For extreme topography (>8km), we utilize the Ridge Drag scheme. Debug logs confirm that this scheme identifies features like Tharsis and applies zonal stress of $\sim0.04$ Pa, providing critical momentum dumping in the mesosphere.
 * **Timestepping:** We increased the dynamics sub-stepping (`se_nsplit=32`) to reduce the vertical remap interval to ~56 seconds, ensuring the grid can respond to rapid compression over mountains.
 
-## 2. Radiative Transfer (ExoRT / SOCRATES)
+## 2. Metal Chemistry Roadmap
+[**Implementation and Key Modifications**](https://github.com/NCAR/CESM3-planets/wiki/SI:-Metal%E2%80%90Chemistry%E2%80%90Roadmap)
+
+## 3. Radiative Transfer (ExoRT / SOCRATES)
 **Implementation:** We replaced the standard RRTMG radiation with ExoRT.
 **Key Modifications:**
 * **Solar Spectrum:** The model now loads a Mars-specific solar spectrum.
 * **Flux Clamping:** Due to the thin atmosphere, the two-stream solver occasionally produces numerical noise (e.g., $-10^{-12}$ W/m² diffuse flux). We implemented a "clamp" in `radiation.F90` to enforce `max(0.0, flux)` before passing data to the land model, preventing crashes.
 * **Cloud Units:** Fixed a unit conversion error where cloud water path was being multiplied by 10,000 (kg->g error).
 
-## 3. The "Mars Desert" Surface (CLM5)
+## 4. The "Mars Desert" Surface (CLM5)
 **Challenge:** CLM5 is designed for Earth, expecting plants, cities, and rivers.
 **Solution:** We created a "sterilized" namelist configuration that turns CLM into a bare-soil physics engine:
 * `use_crop = .false.`: Disables agriculture.
