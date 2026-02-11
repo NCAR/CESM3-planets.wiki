@@ -22,37 +22,41 @@ To solve this, we integrated **ExoRT**, a flexible radiative transfer library de
 
 ## 2. The ExoRT-CAM Interface
 
-We implemented a new "bridge" module in the CESM Physics package (`phys_pkg`) to translate the atmospheric state into a format ExoRT understands.
+We have implemented a seamless bridge between the CAM physics buffer and the ExoRT library. The interface logic resides in `src/physics/exo-rt/`.
+
+### Directory Structure & Files
+* **`src/physics/exo-rt/radconstants.F90`**: Defines the fundamental physical constants, spectral band indices, and unit conversion factors required to map CESM types to ExoRT types.
+* **`src/physics/exo-rt/radiation.F90`**: The primary driver module. It handles the data marshalling between the CAM physics state (pbuf) and the radiative solver.
+* **`src/physics/exo-rt/ext/`**: This subdirectory contains the **ExoRT external gitmodule**. The core radiative transfer code and the associated correlated-k data tables reside here, kept separate from the interface to allow for easy upstream updates from the ExoRT repository.
 
 ### Interface Logic
-The interface, located in `src/physics/cam/exort_interface.F90`, performs the following steps during every radiation timestep:
-
-1.  **State Mapping:**
-    * Converts CAM internal units (mks) to ExoRT cgs units (required by the legacy Fortran backend of ExoRT).
-    * Maps the hybrid vertical grid ($P_{mid}$) to the ExoRT column layers.
-2.  **Aerosol Optical Properties:**
-    * Ingests the dust and water ice mixing ratios from the prognostic tracers.
-    * Calls the Mie scattering subroutines to generate single scattering albedo ($\omega$) and asymmetry parameters ($g$) specific to Martian dust particle sizes.
-3.  **Driving the Column:**
-    * ExoRT is a column model. We loop over the CESM chunk columns (using OpenMP threading) and feed 1D vertical profiles of $T$, $P$, and $q$ (specific humidity equivalent) to the solver.
-4.  **Heating Rates:**
-    * The shortwave (SW) and longwave (LW) fluxes returned by ExoRT are differentiated to calculate the heating rate ($\frac{dT}{dt}_{rad}$) applied to the thermodynamic tendency.
+The `radiation.F90` module performs the following steps during every radiation timestep:
+1.  **State Mapping:** Converts CAM internal units (mks) to ExoRT cgs units and maps the hybrid vertical grid ($P_{mid}$) to the ExoRT column layers.
+2.  **Aerosol Optical Properties:** Ingests dust and water ice mixing ratios from prognostic tracers and calls Mie scattering subroutines to generate single scattering albedo ($\omega$) and asymmetry parameters ($g$).
+3.  **Driving the Column:** Loops over CESM chunks (threaded via OpenMP) and feeds 1D vertical profiles of $T$, $P$, and $q$ to the solver in `ext/`.
+4.  **Heating Rates:** Calculates the heating rate ($\frac{dT}{dt}_{rad}$) from the returned SW/LW fluxes and applies it to the thermodynamic tendency.
 
 ---
 
-## 3. High-Top Modifications (The "Vacuum" Limit)
+## 3. Framework Integration (CIME/CAM)
+
+Beyond a simple interface, we have modified the **CESM3/CIME/CAM framework** to treat ExoRT as a "First-Class Citizen." It is not a hardcoded hack; it is a fully integrated configuration option.
+
+* **Build Selectability:** ExoRT can be selected at build time via the `CAM_CONFIG_OPTS` or `configure` command line, exactly like the default Earth schemes (`rrtmg`, `rrtmgp`, `camrt`).
+* **Namelist Control:** We updated the CIME build scripts to recognize `rad_scheme = 'exort'`. This triggers the automatic generation of the required namelist parameters and path setups for the Mars k-tables.
+* **mod_phys compatibility:** The high-level physics driver (`phys_pkg`) was updated to route calls to `src/physics/exo-rt/radiation.F90` when the ExoRT configuration is active, ensuring cleaner separation from Earth physics logic.
+
+---
+
+## 4. High-Top Modifications (The "Vacuum" Limit)
 
 A major hurdle encountered during integration was the **vertical extent** of our Mars model.
 
 ### The Physics Background
-Radiative transfer models use **Correlated-K** tables. These are pre-calculated lookup tables of absorption coefficients as a function of Temperature ($T$) and Pressure ($P$).
-* **Pressure Broadening (Lorentz):** At high pressures (surface), spectral lines are fat and wide.
-* **Doppler Broadening:** At low pressures (upper atmosphere), spectral lines are thin and sharp.
-
-**The Failure Mode:** The standard ExoRT k-tables were generated for pressures down to roughly $10^{-2}$ Pa. However, our WACCM-Mars configuration extends to $10^{-5}$ Pa. When the model queried the k-table for $P = 10^{-4}$ Pa, the interpolation routines failed, leading to segmentation faults or negative optical depths.
+Radiative transfer models use **Correlated-K** tables—lookup tables of absorption coefficients as a function of Temperature ($T$) and Pressure ($P$). The standard ExoRT k-tables were generated for pressures down to roughly $10^{-2}$ Pa. However, our WACCM-Mars configuration extends to $10^{-5}$ Pa.
 
 ### The Library Fix
-We modified the core `gas_optics` routines in the ExoRT library (pulled into CESM as an external component) to implement a "Clamp and Hold" strategy.
+When the model queried the k-table for $P = 10^{-4}$ Pa, the interpolation routines originally failed (segmentation faults or negative optical depths). We modified the core `gas_optics` routines in `ext/` to implement a "Clamp and Hold" strategy.
 
 **Logic Change:**
 Instead of allowing the interpolation to extrapolate (which causes wild errors in log-space), we enforce a floor on the pressure grid used for lookups.
@@ -63,12 +67,6 @@ if (P_model < P_grid_min) then
     ! We are in the "Vacuum" regime.
     ! Do not extrapolate. Clamp to the lowest available pressure in the table.
     P_lookup = P_grid_min
-    
-    ! PHYSICS JUSTIFICATION:
-    ! At these extremely low pressures (Mesosphere/Thermosphere), 
-    ! the mass path is so small that the optical depth (tau) is nearly zero anyway.
-    ! Errors from using the "wrong" pressure broadening are negligible compared
-    ! to the numerical instability of extrapolation.
 else
     P_lookup = P_model
 endif
