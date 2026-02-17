@@ -6,7 +6,7 @@ This project builds upon the legacy of CESM-Planets but fully integrates with th
 
 ## Current Capability: The "Mars Desert" Configuration
 The current stable release provides a "proof of concept" Mars General Circulation Model (GCM) featuring:
-* **Dynamical Core:** Spectral Element (SE) dycore running on a cubed-sphere grid (`ne16` ~1.8° resolution), optimized for Martian radius, gravity, and rotation rate.
+* **Dynamical Core:** Spectral Element (SE) dycore running on a cubed-sphere grid (`ne16` ~1.8° resolution), adapted for Martian radius, gravity, and rotation rate.
 * **Vertical Grid:** A custom 32-level vertical coordinate system hybridizing pressure and terrain-following coordinates, designed to resolve the deep Martian boundary layer and extend to the mesosphere (~80-100 km).
 * **Physics:**
     * **Radiation:** ExoRT coupled via a custom CAM interface, calculating heating rates from CO2, Dust, and Water Vapor.
