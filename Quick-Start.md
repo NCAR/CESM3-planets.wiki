@@ -32,6 +32,8 @@ cd $CASEDIR/$CASETITLE
 # 2. XML Configuration (Physics & Grid)
 ./xmlchange STOP_OPTION=ndays,STOP_N=10
 ./xmlchange --append CLM_BLDNML_OPTS=-ignore_warnings
+./xmlchange JOB_WALLCLOCK_TIME="00:30:00"
+./xmlchange DOUT_S=FALSE
 
 # 3. Case Setup
 ./case.setup
@@ -69,7 +71,6 @@ hist_ndens = 2
 EOFclm
 
 
-./xmlchange JOB_WALLCLOCK_TIME="00:30:00"
 # 7. Build and Submit
 ./case.build
 ./case.submit
