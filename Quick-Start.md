@@ -25,7 +25,7 @@ set COMPSET=FMARSEXORT
 set COMPILER=intel
 
 # 1. Create Case
-$CESMDIR/cime/scripts/create_newcase --compset $COMPSET --res $RES --compiler $COMPILER --case $CASEDIR/$CASETITLE --run-unsupported
+$CESMDIR/cime/scripts/create_newcase --compset $COMPSET --res $RES --compiler $COMPILER --case $CASEDIR/$CASETITLE --project your_project_number --run-unsupported
 
 cd $CASEDIR/$CASETITLE
 
@@ -68,6 +68,8 @@ hist_mfilt = 48
 hist_ndens = 2
 EOFclm
 
+
+./xmlchange JOB_WALLCLOCK_TIME="00:30:00"
 # 7. Build and Submit
 ./case.build
 ./case.submit
