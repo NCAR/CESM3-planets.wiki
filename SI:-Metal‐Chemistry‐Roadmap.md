@@ -137,6 +137,7 @@ _Plane, J. M. C., et al. (2018). Meteoric Metal Chemistry in the Martian Atmosph
 _Neely, R. R., et al. (2011). A global two-dimensional model study of meteoric smoke in the stratosphere and mesosphere. Journal of Geophysical Research: Atmospheres, 116(D20)._
 
 _Yen, A. S., et al. (2006)._
+
 ---
 
 ### 3. Model Adaptation: MOZART to Mars
@@ -160,6 +161,7 @@ _Whalley, C. L., et al. (2011). A kinetic study of Mg+ and Mg-containing ions re
 _Bones, D. L., et al. (2016). A kinetic study of the reactions of Fe+ and FeO+ with CO2, O3, and O: Implications for the Martian ionosphere. The Journal of Physical Chemistry A, 120(36), 7033-7041._
 
 _Crismani, M. M. J., et al. (2017). The Impact of Comet Siding Spring's Meteors on the Martian Atmosphere and Ionosphere. JGR: Space Physics._
+
 ---
 
 ### 4. Reaction Tables from _Plane, J. M. C., Carrillo-Sánchez, J. D., Mangan, T. P., Crismani, M. M. J., Schneider, N. M., & Määttänen, A. (2018). Meteoric metal chemistry in the Martian atmosphere. Journal of Geophysical Research: Planets, 123(2), 345–357.)_
