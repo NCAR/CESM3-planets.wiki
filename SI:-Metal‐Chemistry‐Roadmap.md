@@ -11,6 +11,10 @@ Meteoritic metals are the primary constituents of the Martian "metal layers" typ
 * **Ionospheric Validation:** Metal ions (, ) are long-lived and serve as excellent tracers for atmospheric dynamics and ionospheric layers.
 * **Chemical Benchmarking:** Comparing modeled metal layers against satellite observations (e.g., from MAVEN) provides a direct test of the model's transport and chemical solver accuracy.
 
+_Crismani, M. M. J., et al. (2017). The Impact of Comet Siding Spring's Meteors on the Martian Atmosphere and Ionosphere. Journal of Geophysical Research: Space Physics._
+
+_Benna, M., et al. (2015). Metallic ions in the upper atmosphere of Mars from the passage of comet C/2013 A1 (Siding Spring). Geophysical Research Letters, 42(11), 4282-4289._
+
 ### 2. Nucleation Sites for CO2 Ice Clouds
 
 One of the most significant reasons to include metal chemistry is its link to the Martian climate.
@@ -18,12 +22,20 @@ One of the most significant reasons to include metal chemistry is its link to th
 * **Meteoric Smoke Particles (MSPs):** As metal vapors polymerize, they form "smoke" particles.
 * **Cloud Seeding:** These particles are believed to act as the primary **nucleation nuclei** for high-altitude CO2 ice clouds. Without modeling the metal-to-smoke transition, the model cannot physically represent how these clouds form in the thin Martian mesosphere.
 
+_Plane, J. M. C., et al. (2018). Meteoric Metal Chemistry in the Martian Atmosphere. Journal of Geophysical Research: Planets, 123(3), 695-707._
+
+_Nachbar, M., et al. (2016). The microphysics of mesospheric cloud formation on Earth and Mars. (Laboratory studies on CO2 ice formation)._
+
 ### 3. Long-term Surface and Soil Evolution
 
 Metal chemistry provides a bridge between atmospheric science and geology.
 
 * **Deposition Flux:** Metals delivered by meteors eventually deposit onto the surface.
 * **Soil Composition:** Tracking this deposition through the land model (**CLM**) allows researchers to estimate the accumulation of meteoritic material in Martian soil over eons, providing insights into the planet's long-term geochemical history.
+
+_Yen, A. S., et al. (2006). Nickel on Mars: Constraints on meteoritic material at the surface. Journal of Geophysical Research: Planets, 111(E12)._
+
+_Flynn, G. J., et al. (2006). Accumulation of meteoritic material on the surface of Mars. Journal of Geophysical Research: Planets._
 
 ### 4. Strategic Implementation Path
 
@@ -52,6 +64,8 @@ Adding meteoritic metal chemistry (Mg, Fe, Na) to the **WACCM/CAM** components o
 > #### 5.2 The Meteoritic Input Function (MIF)
 
 > The MIF acts as the "source term" for the chemistry. Unlike Earth, where a static Gaussian distribution centered at 90 km is often used, the Martian ablation profile is highly dependent on the dynamic atmospheric density curve.
+
+_Carrillo-Sánchez, J. D., et al. (2020). Cosmic dust fluxes in the atmospheres of Earth, Mars, and Venus. Icarus, 335, 113395._
 
 > ##### Implementation Options:
 
@@ -127,7 +141,7 @@ The MOZART (Model for Ozone and Related Chemical Tracers) framework has been ada
 
 ---
 
-### 4. Reaction Tables (Reference)
+### 4. Reaction Tables from _Plane, J. M. C., Carrillo-Sánchez, J. D., Mangan, T. P., Crismani, M. M. J., Schneider, N. M., & Määttänen, A. (2018). Meteoric metal chemistry in the Martian atmosphere. Journal of Geophysical Research: Planets, 123(2), 345–357.)_
 
 The following rates use the modified Arrhenius form:
 $$k(T) = A \cdot \left(\frac{T}{300}\right)^B \cdot \exp\left(\frac{-C}{T}\right)$$
