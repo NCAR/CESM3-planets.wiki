@@ -52,6 +52,10 @@ Adding meteoritic metal chemistry (Mg, Fe, Na) to the **WACCM/CAM** components o
 
 > The MOZART chemical solver reads a text-based mechanism file (located in `pp_waccm_mars_.../chem_mech.in`). To implement metal chemistry, you must append the metal families and their corresponding reactions directly to this file.
 
+_Plane, J. M. C., et al. (2018). Meteoric metal chemistry in the Martian atmosphere. JGR: Planets. (Provides the exact rate coefficients and cross-sections)._
+
+_Marsh, D. R., et al. (2013). Climate Change from 1850 to 2005 Simulated in CESM1(WACCM). Journal of Climate. (Details the standard method for incorporating meteoric metal gas-phase chemistry and ionization into the MOZART solver)._
+
 > ##### Required Additions:
 
 > * **Solution Species:** Define the metal family. For Magnesium, this typically includes: `Mg`, `Mg+`, `MgO`, `MgO+`, `MgOH`, `MgOH+`, and `MgO2+`.
@@ -65,7 +69,9 @@ Adding meteoritic metal chemistry (Mg, Fe, Na) to the **WACCM/CAM** components o
 
 > The MIF acts as the "source term" for the chemistry. Unlike Earth, where a static Gaussian distribution centered at 90 km is often used, the Martian ablation profile is highly dependent on the dynamic atmospheric density curve.
 
-_Carrillo-Sánchez, J. D., et al. (2020). Cosmic dust fluxes in the atmospheres of Earth, Mars, and Venus. Icarus, 335, 113395._
+_Carrillo-Sánchez, J. D., et al. (2020). Cosmic dust fluxes in the atmospheres of Earth, Mars, and Venus. Icarus. (Provides the baseline dust flux NetCDF inputs required for Approach A/B)._
+
+_Feng, W., et al. (2013). A global model study of the meteoric iron distribution. JGR: Atmospheres. (Documents the exact Fortran implementation of the CABMOD ablation routine directly inside WACCM)._
 
 > ##### Implementation Options:
 
@@ -83,13 +89,18 @@ _Carrillo-Sánchez, J. D., et al. (2020). Cosmic dust fluxes in the atmospheres 
 > * **Simplest Fix:** Create a "dummy" species called `MSP` and write a termination reaction: `MgO + ... -> MSP`.
 > * **Advanced Fix:** Couple this to an aerosol model (**CARMA** or **MAM**). This allows the treatment of MSPs as nucleation nuclei for **CO2 ice clouds**, a critical area of contemporary Martian atmospheric research.
 
+_Bardeen, C. G., et al. (2008). Numerical simulations of the three-dimensional distribution of meteoric dust in the mesosphere and upper stratosphere. JGR: Atmospheres. (This is the foundational paper detailing exactly how CARMA is coupled to WACCM to handle meteoric smoke bins)._
+
+_Nachbar, M., et al. (2016). The microphysics of mesospheric cloud formation on Earth and Mars. (Documents the parameters required to allow the CARMA smoke bins to act as nucleation sites for CO₂ ice)._
+
 > #### 5.4 Land Model Integration (CLM vs. CAM)
 
 > While the chemistry calculations occur entirely within the atmospheric component (**CAM**), long-term simulations of soil composition changes require coupling with the land model (**CLM/CTSM**).
 
 > To track the deposition of these metals onto the Martian surface over eons, you must modify **CLM** to accept a downward deposition flux of `MSP` (smoke) from the atmosphere.
 
-Misc Notes:
+_Emmons, L. K., et al. (2020). The Chemistry Mechanism in the Community Earth System Model Version 2 (CESM2). JAMES. (Details how MOZART/MAM aerosols are formally deposited out of the atmospheric boundary layer and handed off to the coupler for surface models)._
+_Misc Notes:_
 
 ### Meteoric Metal Chemistry for Mars-Modified WACCM/CAM
 
@@ -121,6 +132,11 @@ Eventually, these particles land on the Martian soil. This means the "sink" for 
 
 > **Note:** Scientists have detected high concentrations of "meteoric" nickel and iridium in the Martian soil using rovers like Opportunity and Curiosity, confirming that this sink has been operating for billions of years.
 
+_Plane, J. M. C., et al. (2018). Meteoric Metal Chemistry in the Martian Atmosphere. JGR: Planets, 123(2), 345–357._
+
+_Neely, R. R., et al. (2011). A global two-dimensional model study of meteoric smoke in the stratosphere and mesosphere. Journal of Geophysical Research: Atmospheres, 116(D20)._
+
+_Yen, A. S., et al. (2006)._
 ---
 
 ### 3. Model Adaptation: MOZART to Mars
@@ -139,6 +155,11 @@ The MOZART (Model for Ozone and Related Chemical Tracers) framework has been ada
 3.  **Silicon Implementation:**
     * Recent updates include Silicon (Si), which reacts very quickly to form $SiO$ and then $SiO_2$ (silica). This is a "fast sink" required to match MAVEN observations.
 
+_Whalley, C. L., et al. (2011). A kinetic study of Mg+ and Mg-containing ions reacting with O3, O2, N2, CO2... Physical Chemistry Chemical Physics, 13(13), 6352-6364._
+
+_Bones, D. L., et al. (2016). A kinetic study of the reactions of Fe+ and FeO+ with CO2, O3, and O: Implications for the Martian ionosphere. The Journal of Physical Chemistry A, 120(36), 7033-7041._
+
+_Crismani, M. M. J., et al. (2017). The Impact of Comet Siding Spring's Meteors on the Martian Atmosphere and Ionosphere. JGR: Space Physics._
 ---
 
 ### 4. Reaction Tables from _Plane, J. M. C., Carrillo-Sánchez, J. D., Mangan, T. P., Crismani, M. M. J., Schneider, N. M., & Määttänen, A. (2018). Meteoric metal chemistry in the Martian atmosphere. Journal of Geophysical Research: Planets, 123(2), 345–357.)_
@@ -226,3 +247,8 @@ SiO + O3  = SiO2 + O2         : 2.00E-12 ;
 ! This represents the first step of smoke formation
 SiO2 + SiO2 + M = Si2O4 + M   : 1.00E-10 ;
 ```
+_Silicon Fast sinks and Chemistry Mechanism file format references:_
+
+_Gómez Martín, J. C., et al. (2009). A kinetic study of the gas-phase reactions of Si and SiO with O2, O3, H2O, NO and NO2. Physical Chemistry Chemical Physics, 11(48), 11422-11433._
+
+_Emmons, L. K., et al. (2020). The Chemistry Mechanism in the Community Earth System Model Version 2 (CESM2). JAMES, 12(4)._
