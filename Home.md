@@ -1,3 +1,6 @@
+**This work was funded by NASA (award number. 80NSSC22K0696; 2022-0032) and NSF NCAR.**
+
+
 # Welcome to CESM3-Planets
 
 **CESM3-Planets** is an advanced adaptation of the Community Earth System Model (CESM3) designed to simulate the atmospheric and surface environments of terrestrial exoplanets, with an initial focus on **Mars**.
